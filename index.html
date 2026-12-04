@@ -1,25 +1,626 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ROCK PAPER SCISSORS</title>
-    <link rel="icon" href="Untitld.png">
-    
-    <link rel="stylesheet" href="index.css">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Paper Game — Rock Paper Scissors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#FFF3D1;
+    --bg-dot:#FFDF94;
+    --card:#FFFFFF;
+    --card-soft:#FFF9EA;
+    --ink:#22223E;
+    --ink-soft:#5A5A78;
+    --line:#22223E;
+    --rock:#FF6B57;
+    --rock-dark:#D63F2B;
+    --paper:#22B8E6;
+    --paper-dark:#0E86AC;
+    --scissors:#FFB020;
+    --scissors-dark:#C77F00;
+    --win:#22B573;
+    --win-dark:#14854F;
+    --lose:#FF5D7A;
+    --draw:#8B8BA7;
+    --shadow:0 6px 0 rgba(34,34,62,.9);
+    --shadow-sm:0 4px 0 rgba(34,34,62,.9);
+    --bubble:#FFFFFF;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#17182B;
+      --bg-dot:#23243D;
+      --card:#23243D;
+      --card-soft:#2B2C47;
+      --ink:#FFF6E0;
+      --ink-soft:#C9C9DE;
+      --line:#FFF6E0;
+      --shadow:0 6px 0 rgba(0,0,0,.55);
+      --shadow-sm:0 4px 0 rgba(0,0,0,.55);
+      --bubble:#2B2C47;
+    }
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    font-family:"Nunito",system-ui,sans-serif;
+    color:var(--ink);
+    background-color:var(--bg);
+    background-image:radial-gradient(var(--bg-dot) 2.2px, transparent 2.3px);
+    background-size:26px 26px;
+    min-height:100dvh;
+    overflow-x:hidden;
+  }
+  button{font-family:inherit; cursor:pointer; min-height:44px;}
+  :focus-visible{outline:3px dashed var(--paper); outline-offset:3px; border-radius:12px;}
+
+  .wrap{max-width:680px; margin:0 auto; padding:20px 16px 40px;}
+
+  /* ---------- Title ---------- */
+  .title{
+    font-family:"Fredoka",sans-serif;
+    font-weight:700;
+    text-align:center;
+    font-size:clamp(2rem,8.5vw,3.4rem);
+    line-height:1.02;
+    margin:6px 0 2px;
+    letter-spacing:.01em;
+  }
+  .title .w-rock{color:var(--rock-dark);}
+  .title .w-paper{color:var(--paper-dark);}
+  .title .w-scis{color:var(--scissors-dark);}
+  @media (prefers-color-scheme: dark){
+    .title .w-rock{color:#FF8A7A;}
+    .title .w-paper{color:#5ED3F7;}
+    .title .w-scis{color:#FFC95E;}
+  }
+  .title span{display:inline-block; animation:titleBob 2.6s ease-in-out infinite;}
+  .title span:nth-child(2){animation-delay:.18s;}
+  .title span:nth-child(3){animation-delay:.36s;}
+  @keyframes titleBob{0%,100%{transform:translateY(0) rotate(-1deg);}50%{transform:translateY(-6px) rotate(1.5deg);}}
+  .subtitle{text-align:center; font-weight:800; color:var(--ink-soft); margin:4px 0 18px; font-size:1rem;}
+
+  /* ---------- Pete the Paper ---------- */
+  .mascot-row{display:flex; align-items:flex-end; gap:14px; margin:0 auto 18px; max-width:520px;}
+  .pete{flex:0 0 96px; width:96px; height:112px; position:relative; animation:peteIdle 3s ease-in-out infinite; transform-origin:50% 90%;}
+  @keyframes peteIdle{0%,100%{transform:rotate(-2deg) translateY(0);}50%{transform:rotate(2deg) translateY(-4px);}}
+  .pete.happy{animation:peteJump .55s ease-in-out 3;}
+  @keyframes peteJump{0%,100%{transform:translateY(0) rotate(0);}40%{transform:translateY(-22px) rotate(-6deg);}70%{transform:translateY(-4px) rotate(5deg);}}
+  .pete.sad{animation:peteSad .8s ease-in-out 2;}
+  @keyframes peteSad{0%,100%{transform:rotate(0);}25%{transform:rotate(-7deg) translateY(3px);}75%{transform:rotate(6deg) translateY(3px);}}
+  .pete.dizzy{animation:peteDizzy .9s ease-in-out 1;}
+  @keyframes peteDizzy{0%{transform:rotate(0);}30%{transform:rotate(10deg);}60%{transform:rotate(-10deg);}100%{transform:rotate(0);}}
+  .bubble{
+    flex:1; background:var(--bubble); border:3px solid var(--line); border-radius:18px;
+    padding:12px 16px; font-weight:800; font-size:1.02rem; line-height:1.35; position:relative;
+    box-shadow:var(--shadow-sm); min-height:64px; display:flex; align-items:center;
+  }
+  .bubble::before{
+    content:""; position:absolute; left:-13px; bottom:18px; width:20px; height:20px;
+    background:var(--bubble); border-left:3px solid var(--line); border-bottom:3px solid var(--line);
+    transform:rotate(45deg); border-bottom-left-radius:6px;
+  }
+  .bubble.pop{animation:bubblePop .35s cubic-bezier(.34,1.8,.5,1);}
+  @keyframes bubblePop{0%{transform:scale(.92);}100%{transform:scale(1);}}
+
+  /* ---------- Scoreboard ---------- */
+  .scoreboard{display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:stretch; margin-bottom:16px;}
+  .score-card{
+    background:var(--card); border:3px solid var(--line); border-radius:18px; box-shadow:var(--shadow-sm);
+    padding:10px 8px 8px; text-align:center;
+  }
+  .score-card .label{font-family:"Fredoka",sans-serif; font-weight:600; font-size:.95rem; letter-spacing:.04em; text-transform:uppercase;}
+  .score-card.you .label{color:var(--win-dark);}
+  .score-card.cpu .label{color:var(--lose);}
+  @media (prefers-color-scheme: dark){ .score-card.you .label{color:#4FE39A;} }
+  .score-num{font-family:"Fredoka",sans-serif; font-weight:700; font-size:2.3rem; line-height:1.05;}
+  .score-num.bump{animation:bump .4s cubic-bezier(.34,2,.5,1);}
+  @keyframes bump{0%{transform:scale(1);}40%{transform:scale(1.45) rotate(-4deg);}100%{transform:scale(1);}}
+  .score-mid{display:flex; flex-direction:column; gap:8px; justify-content:center; align-items:center; min-width:86px;}
+  .pill{
+    background:var(--card-soft); border:3px solid var(--line); border-radius:999px;
+    font-weight:900; font-size:.85rem; padding:5px 12px; white-space:nowrap;
+  }
+  .pill.streak{background:#FFE3A3;}
+  @media (prefers-color-scheme: dark){ .pill.streak{background:#4A3A12; color:#FFD97A;} }
+
+  /* ---------- Arena ---------- */
+  .arena{
+    background:var(--card); border:3px solid var(--line); border-radius:24px; box-shadow:var(--shadow);
+    padding:20px 14px 16px; margin-bottom:18px;
+  }
+  .fighters{display:flex; align-items:center; justify-content:space-around; gap:8px;}
+  .fighter{text-align:center; flex:1; min-width:0;}
+  .fighter .face{
+    font-size:clamp(4.2rem,19vw,6.2rem); line-height:1.15; display:inline-block;
+    filter:drop-shadow(0 6px 0 rgba(0,0,0,.12));
+  }
+  .fighter .who{font-family:"Fredoka",sans-serif; font-weight:600; font-size:1rem; margin-top:2px;}
+  .fighter .pick-name{font-weight:900; color:var(--ink-soft); font-size:.92rem; min-height:1.25em;}
+  .vs{
+    font-family:"Fredoka",sans-serif; font-weight:700; font-size:1.5rem; flex:0 0 auto;
+    background:var(--scissors); color:#22223E; border:3px solid var(--line); border-radius:50%;
+    width:58px; height:58px; display:flex; align-items:center; justify-content:center;
+    box-shadow:var(--shadow-sm); animation:vsPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes vsPulse{0%,100%{transform:scale(1) rotate(-4deg);}50%{transform:scale(1.1) rotate(4deg);}}
+  .face.shake{animation:shake .16s linear 4;}
+  @keyframes shake{0%,100%{transform:translateY(0) rotate(0);}50%{transform:translateY(-14px) rotate(-8deg);}}
+  .face.reveal-win{animation:revealWin .6s cubic-bezier(.34,2,.5,1);}
+  @keyframes revealWin{0%{transform:scale(.4) rotate(-20deg);}60%{transform:scale(1.3) rotate(8deg);}100%{transform:scale(1) rotate(0);}}
+  .face.reveal-lose{animation:revealLose .5s ease;}
+  @keyframes revealLose{0%{transform:scale(1.25);}100%{transform:scale(.88); opacity:.65;}}
+  .face.idle-bob{animation:idleBob 2.2s ease-in-out infinite;}
+  @keyframes idleBob{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+
+  .result{
+    margin:16px auto 2px; text-align:center; min-height:64px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:2px;
+  }
+  .result .big{font-family:"Fredoka",sans-serif; font-weight:700; font-size:clamp(1.5rem,6vw,2.1rem); line-height:1.1;}
+  .result .small{font-weight:800; color:var(--ink-soft); font-size:.98rem;}
+  .result.win .big{color:var(--win-dark);}
+  .result.lose .big{color:var(--lose);}
+  .result.draw .big{color:var(--draw);}
+  @media (prefers-color-scheme: dark){ .result.win .big{color:#4FE39A;} }
+  .result.pop{animation:resultPop .45s cubic-bezier(.34,2.2,.5,1);}
+  @keyframes resultPop{0%{transform:scale(.6); opacity:0;}100%{transform:scale(1); opacity:1;}}
+
+  /* ---------- Choices ---------- */
+  .pick-label{text-align:center; font-family:"Fredoka",sans-serif; font-weight:600; font-size:1.15rem; margin:0 0 10px;}
+  .choices{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:18px;}
+  .choice{
+    border:3px solid var(--line); border-radius:22px; padding:14px 4px 12px; color:var(--ink);
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    box-shadow:var(--shadow); transition:transform .08s ease, box-shadow .08s ease;
+    -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  }
+  .choice .emoji{font-size:clamp(2.6rem,11vw,3.6rem); line-height:1.1; display:block;}
+  .choice .name{font-family:"Fredoka",sans-serif; font-weight:600; font-size:clamp(1rem,4.4vw,1.25rem);}
+  .choice.rock{background:var(--rock);}
+  .choice.paper{background:var(--paper);}
+  .choice.scissors{background:var(--scissors);}
+  .choice.rock,.choice.paper,.choice.scissors{color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.18);}
+  .choice:hover{transform:translateY(-4px) rotate(-1deg);}
+  .choice:active{transform:translateY(4px); box-shadow:0 2px 0 rgba(34,34,62,.9);}
+  .choice:disabled{opacity:.55; cursor:wait; transform:none;}
+  .choice.chosen{animation:chosenWiggle .5s ease;}
+  @keyframes chosenWiggle{0%,100%{transform:rotate(0);}25%{transform:rotate(-6deg) scale(1.06);}75%{transform:rotate(6deg) scale(1.06);}}
+
+  /* ---------- Controls / history ---------- */
+  .controls{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:20px;}
+  .btn{
+    border:3px solid var(--line); border-radius:999px; background:var(--card); color:var(--ink);
+    font-family:"Fredoka",sans-serif; font-weight:600; font-size:1rem; padding:10px 22px;
+    box-shadow:var(--shadow-sm); transition:transform .08s ease, box-shadow .08s ease;
+    -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  }
+  .btn:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(34,34,62,.9);}
+  .btn.reset{background:var(--ink); color:var(--bg);}
+  @media (prefers-color-scheme: dark){ .btn.reset{background:#FFF6E0; color:#17182B;} }
+
+  .history-wrap{max-width:520px; margin:0 auto;}
+  .history-title{font-family:"Fredoka",sans-serif; font-weight:600; font-size:1rem; text-align:center; margin:0 0 8px; color:var(--ink-soft);}
+  .history{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; min-height:38px;}
+  .chip{
+    background:var(--card); border:2.5px solid var(--line); border-radius:999px; padding:5px 12px;
+    font-weight:900; font-size:.88rem; animation:chipIn .35s cubic-bezier(.34,2,.5,1);
+  }
+  .chip.w{border-color:var(--win-dark); color:var(--win-dark);}
+  .chip.l{border-color:var(--lose); color:var(--lose);}
+  .chip.d{color:var(--ink-soft);}
+  @keyframes chipIn{0%{transform:scale(.4) translateY(8px); opacity:0;}100%{transform:scale(1) translateY(0); opacity:1;}}
+  .history-empty{font-weight:800; color:var(--ink-soft); font-size:.92rem; padding-top:8px;}
+
+  .rules{
+    text-align:center; font-weight:800; color:var(--ink-soft); font-size:.9rem; margin-top:26px; line-height:1.7;
+  }
+  .rules b{color:var(--ink);}
+
+  #confetti{position:fixed; inset:0; pointer-events:none; z-index:50;}
+
+  @media (max-width:420px){
+    .mascot-row{gap:10px;}
+    .pete{flex-basis:80px; width:80px; height:94px;}
+    .bubble{font-size:.95rem; padding:10px 13px;}
+    .score-mid{min-width:74px;}
+    .pill{font-size:.78rem; padding:4px 9px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;}
+  }
+</style>
 </head>
 <body>
-    <header>ROCK PAPER SCISSORS</header>
-    <DIv ID="gamediv">
-        <h1 class="gametext" id="playerText">Player: </h1>
-        <h1 class="gametext" id="computertext">Computer: </h1>
-        <h1 class="gametext" id="resulttext">Result: </h1>
-        <button class="choicebtn">rock</button>
-        <button class="choicebtn">paper</button>
-        <button class="choicebtn">scissor</button>
-        <button class="restartbtn" onclick="pagereolader()">restart</button>
-        <script src="index.js"></script>
-    </DIv>
-    
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<div class="wrap">
+  <h1 class="title"><span class="w-rock">ROCK</span> <span class="w-paper">PAPER</span> <span class="w-scis">SCISSORS!</span></h1>
+  <p class="subtitle">The world's silliest championship. First rule: there are no rules. (Okay, there are three. They're at the bottom.)</p>
+
+  <!-- Pete the Paper, your goofy host -->
+  <div class="mascot-row">
+    <div class="pete" id="pete" aria-hidden="true">
+      <svg viewBox="0 0 96 112" width="100%" height="100%" role="img" aria-label="Pete the Paper">
+        <!-- sheet -->
+        <path d="M14 6 h52 l16 16 v84 a6 6 0 0 1 -6 6 h-62 a6 6 0 0 1 -6 -6 v-94 a6 6 0 0 1 6 -6 z" fill="#FFFFFF" stroke="#22223E" stroke-width="3.5" stroke-linejoin="round"/>
+        <!-- folded corner -->
+        <path d="M66 6 l16 16 h-10 a6 6 0 0 1 -6 -6 z" fill="#BFE9FA" stroke="#22223E" stroke-width="3.5" stroke-linejoin="round"/>
+        <!-- ruled lines -->
+        <line x1="20" y1="82" x2="76" y2="82" stroke="#9ADCF5" stroke-width="3" stroke-linecap="round"/>
+        <line x1="20" y1="94" x2="64" y2="94" stroke="#9ADCF5" stroke-width="3" stroke-linecap="round"/>
+        <!-- cheeks -->
+        <ellipse cx="28" cy="56" rx="7" ry="4.5" fill="#FFB3C1"/>
+        <ellipse cx="68" cy="56" rx="7" ry="4.5" fill="#FFB3C1"/>
+        <!-- eyes -->
+        <g id="peteEyes">
+          <circle cx="36" cy="44" r="5" fill="#22223E"/>
+          <circle cx="60" cy="44" r="5" fill="#22223E"/>
+          <circle cx="37.8" cy="42.2" r="1.8" fill="#fff"/>
+          <circle cx="61.8" cy="42.2" r="1.8" fill="#fff"/>
+        </g>
+        <!-- mouth -->
+        <path id="peteMouth" d="M38 58 q10 9 20 0" fill="none" stroke="#22223E" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- arms -->
+        <path d="M10 66 q-8 6 -3 13" fill="none" stroke="#22223E" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M84 62 q9 -4 12 -12" fill="none" stroke="#22223E" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- party hat -->
+        <path d="M48 2 l7 -14 l6 13 z" fill="#FFB020" stroke="#22223E" stroke-width="3" stroke-linejoin="round" transform="translate(-4,14) rotate(-10 48 8)"/>
+        <circle cx="41" cy="2" r="3.5" fill="#FF6B57" stroke="#22223E" stroke-width="2.5"/>
+      </svg>
+    </div>
+    <div class="bubble" id="bubble">Hi! I'm Pete the Paper. I cover rocks for a living. Pick your fighter and let's GO! 👇</div>
+  </div>
+
+  <!-- Scoreboard -->
+  <div class="scoreboard" aria-label="Scoreboard">
+    <div class="score-card you">
+      <div class="label">🧑 You</div>
+      <div class="score-num" id="scoreYou">0</div>
+    </div>
+    <div class="score-mid">
+      <div class="pill">🤝 Draws: <span id="scoreDraws">0</span></div>
+      <div class="pill streak" id="streakPill">🔥 Streak: 0</div>
+    </div>
+    <div class="score-card cpu">
+      <div class="label">🤖 Computer</div>
+      <div class="score-num" id="scoreCpu">0</div>
+    </div>
+  </div>
+
+  <!-- Arena -->
+  <section class="arena" aria-label="Battle arena">
+    <div class="fighters">
+      <div class="fighter">
+        <span class="face idle-bob" id="faceYou">❓</span>
+        <div class="who">YOU</div>
+        <div class="pick-name" id="nameYou">waiting…</div>
+      </div>
+      <div class="vs" aria-hidden="true">VS</div>
+      <div class="fighter">
+        <span class="face idle-bob" id="faceCpu">❓</span>
+        <div class="who">COMPUTER</div>
+        <div class="pick-name" id="nameCpu">plotting…</div>
+      </div>
+    </div>
+    <div class="result" id="result" aria-live="polite">
+      <div class="big">Ready when you are!</div>
+      <div class="small">Tap a fighter below to throw down.</div>
+    </div>
+  </section>
+
+  <!-- Choices -->
+  <p class="pick-label" id="pickLabel">👇 Choose your fighter! 👇</p>
+  <div class="choices" role="group" aria-labelledby="pickLabel">
+    <button class="choice rock" data-choice="rock" aria-label="Pick rock">
+      <span class="emoji" aria-hidden="true">✊</span>
+      <span class="name">Rock</span>
+    </button>
+    <button class="choice paper" data-choice="paper" aria-label="Pick paper">
+      <span class="emoji" aria-hidden="true">✋</span>
+      <span class="name">Paper</span>
+    </button>
+    <button class="choice scissors" data-choice="scissors" aria-label="Pick scissors">
+      <span class="emoji" aria-hidden="true">✌️</span>
+      <span class="name">Scissors</span>
+    </button>
+  </div>
+
+  <div class="controls">
+    <button class="btn reset" id="resetBtn">🔄 Restart game</button>
+    <button class="btn" id="soundBtn" aria-pressed="true">🔊 Sound: On</button>
+  </div>
+
+  <div class="history-wrap">
+    <p class="history-title">📜 Battle log</p>
+    <div class="history" id="history"><span class="history-empty">No battles yet — make the first move!</span></div>
+  </div>
+
+  <p class="rules">
+    <b>✊ Rock</b> crushes <b>✌️ Scissors</b> &nbsp;·&nbsp; <b>✌️ Scissors</b> cut <b>✋ Paper</b> &nbsp;·&nbsp; <b>✋ Paper</b> covers <b>✊ Rock</b><br/>
+    Pete's personal record against rocks: undefeated. Obviously.
+  </p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var CHOICES = {
+    rock:     { emoji:"✊", label:"Rock",     beats:"scissors" },
+    paper:    { emoji:"✋", label:"Paper",    beats:"rock" },
+    scissors: { emoji:"✌️", label:"Scissors", beats:"paper" }
+  };
+  var KEYS = ["rock","paper","scissors"];
+
+  var WIN_MSGS = [
+    ["🎉 BOOM! You win!","Absolutely crushed it. The computer is in shambles."],
+    ["🏆 Victory is yours!","Somewhere, a robot just shed a single digital tear."],
+    ["💪 Too easy!","That was textbook. Well — Pete's the textbook, but still."],
+    ["🌟 Superstar move!","The crowd (Pete) goes wild!"],
+    ["🚀 Out of this world!","NASA called. They want your strategy."]
+  ];
+  var LOSE_MSGS = [
+    ["🤖 The computer wins!","It is doing a little robot victory dance right now."],
+    ["😅 Ouch! Beaten!","The computer got lucky. Probably. Rematch?"],
+    ["🙈 Not this time!","Pete looked away so he didn't have to watch that."],
+    ["💥 Down you go!","Shake it off. Champions bounce back. Literally — watch Pete."],
+    ["🧊 Ice cold loss!","The computer sends its regards. And a rematch invite."]
+  ];
+  var DRAW_MSGS = [
+    ["🤝 It's a draw!","Great minds think alike. Spooky."],
+    ["🪞 Mirror match!","You two are basically the same person now."],
+    ["😴 Dead heat!","Nobody wins, nobody loses, Pete naps."],
+    ["🔁 Perfectly tied!","The universe is in balance. Try again!"]
+  ];
+  var PETE_WIN = [
+    "YESSS! That's my human! 🏆",
+    "I KNEW you'd win! (I say that every time, but STILL!)",
+    "Victory tastes like… paper. Everything tastes like paper to me.",
+    "CHAMPION ENERGY! Keep it rolling! 🔥"
+  ];
+  var PETE_LOSE = [
+    "Oof. The robot cheated. Probably. Maybe. …Okay it didn't. 😅",
+    "Don't worry — I've been folded, crumpled AND covered. We bounce back.",
+    "That robot has no feelings. You have feelings AND snacks. You win at life.",
+    "Rematch! I demand a rematch on your behalf!"
+  ];
+  var PETE_DRAW = [
+    "A tie?! You two are in sync. Creepy. Go again!",
+    "Draw! Even Stevens. Break the tie, I dare you.",
+    "Nobody blinked. Classic standoff. 🤠"
+  ];
+  var VERB = { rock:{scissors:"crushes"}, paper:{rock:"covers"}, scissors:{paper:"cut"} };
+
+  var state = { you:0, cpu:0, draws:0, streak:0, best:0, round:0, playing:false };
+  var soundOn = true;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var faceYou=$("faceYou"), faceCpu=$("faceCpu"), nameYou=$("nameYou"), nameCpu=$("nameCpu"),
+      resultEl=$("result"), bubble=$("bubble"), pete=$("pete"),
+      scoreYou=$("scoreYou"), scoreCpu=$("scoreCpu"), scoreDraws=$("scoreDraws"),
+      streakPill=$("streakPill"), historyEl=$("history");
+  var buttons = Array.prototype.slice.call(document.querySelectorAll(".choice"));
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  /* ---------- Tiny sound effects (WebAudio, no files) ---------- */
+  var actx = null;
+  function tone(freq, dur, type, vol, when){
+    if(!soundOn) return;
+    try{
+      if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+      if(actx.state==="suspended") actx.resume();
+      var t = actx.currentTime + (when||0);
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = type||"triangle"; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol||0.12, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + dur);
+    }catch(e){ /* sound is a bonus, never a blocker */ }
+  }
+  function sfxPop(){ tone(520,.09,"triangle",.12,0); tone(760,.08,"triangle",.08,.04); }
+  function sfxWin(){ [523,659,784,1047].forEach(function(f,i){ tone(f,.16,"triangle",.12,i*.07); }); }
+  function sfxLose(){ tone(300,.18,"sawtooth",.05,0); tone(190,.26,"sawtooth",.05,.1); }
+  function sfxDraw(){ tone(440,.12,"sine",.1,0); tone(440,.12,"sine",.1,.16); }
+
+  /* ---------- Confetti ---------- */
+  var canvas = $("confetti"), ctx = canvas.getContext("2d"), parts = [], rafId = null;
+  var COLORS = ["#FF6B57","#22B8E6","#FFB020","#22B573","#FF5D7A","#FFD93C"];
+  function sizeCanvas(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  window.addEventListener("resize", sizeCanvas); sizeCanvas();
+  function confettiBurst(big){
+    if(reduced) return;
+    var n = big ? 170 : 95;
+    for(var i=0;i<n;i++){
+      parts.push({
+        x: canvas.width/2 + (Math.random()-0.5)*canvas.width*0.5,
+        y: canvas.height*0.32,
+        vx:(Math.random()-0.5)*13, vy:-(Math.random()*11+5),
+        w: Math.random()*9+5, h: Math.random()*5+4,
+        rot: Math.random()*Math.PI, vr:(Math.random()-0.5)*0.3,
+        color: COLORS[Math.floor(Math.random()*COLORS.length)],
+        life: 1
+      });
+    }
+    if(!rafId) tickConfetti();
+  }
+  function tickConfetti(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    parts = parts.filter(function(p){ return p.life > 0 && p.y < canvas.height + 30; });
+    parts.forEach(function(p){
+      p.vy += 0.28; p.x += p.vx; p.y += p.vy; p.vx *= 0.99; p.rot += p.vr;
+      if(p.y > canvas.height*0.6) p.life -= 0.012;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.globalAlpha = Math.max(p.life,0);
+      ctx.fillStyle = p.color; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+    });
+    if(parts.length){ rafId = requestAnimationFrame(tickConfetti); }
+    else { rafId = null; ctx.clearRect(0,0,canvas.width,canvas.height); }
+  }
+
+  /* ---------- Pete reactions ---------- */
+  function peteReact(cls, text){
+    pete.classList.remove("happy","sad","dizzy");
+    void pete.offsetWidth;
+    if(cls) pete.classList.add(cls);
+    bubble.textContent = text;
+    bubble.classList.remove("pop"); void bubble.offsetWidth; bubble.classList.add("pop");
+    var mouth = document.getElementById("peteMouth");
+    if(cls==="happy") mouth.setAttribute("d","M36 56 q12 12 24 0");
+    else if(cls==="sad") mouth.setAttribute("d","M38 64 q10 -8 20 0");
+    else mouth.setAttribute("d","M38 58 q10 9 20 0");
+  }
+
+  function setFace(el, emoji, cls){
+    el.textContent = emoji;
+    el.classList.remove("idle-bob","shake","reveal-win","reveal-lose");
+    void el.offsetWidth;
+    if(cls) el.classList.add(cls);
+  }
+
+  function bump(el){ el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+
+  function addChip(youKey, cpuKey, outcome){
+    if(state.round===1) historyEl.innerHTML = "";
+    var chip = document.createElement("span");
+    chip.className = "chip " + outcome;
+    chip.textContent = CHOICES[youKey].emoji + " vs " + CHOICES[cpuKey].emoji +
+      (outcome==="w" ? " · Win" : outcome==="l" ? " · Lose" : " · Draw");
+    historyEl.insertBefore(chip, historyEl.firstChild);
+    while(historyEl.children.length > 10) historyEl.removeChild(historyEl.lastChild);
+  }
+
+  function showResult(kind, big, small){
+    resultEl.className = "result " + kind;
+    resultEl.innerHTML = "";
+    var b = document.createElement("div"); b.className="big"; b.textContent = big;
+    var s = document.createElement("div"); s.className="small"; s.textContent = small;
+    resultEl.appendChild(b); resultEl.appendChild(s);
+    resultEl.classList.remove("pop"); void resultEl.offsetWidth; resultEl.classList.add("pop");
+  }
+
+  /* ---------- Game ---------- */
+  function play(playerKey, btn){
+    if(state.playing) return;
+    state.playing = true;
+    buttons.forEach(function(b){ b.disabled = true; });
+    btn.classList.add("chosen");
+    sfxPop();
+
+    var cpuKey = KEYS[Math.floor(Math.random()*KEYS.length)];
+    var shakeTime = reduced ? 60 : 680;
+
+    /* Countdown shake — both fists bounce like the real game */
+    setFace(faceYou, "✊", "shake");
+    setFace(faceCpu, "✊", "shake");
+    nameYou.textContent = "rock… paper…";
+    nameCpu.textContent = "scissors… shoot!";
+    showResult("", "Rock… Paper… Scissors…", "SHOOT! 💥");
+
+    setTimeout(function(){
+      btn.classList.remove("chosen");
+      state.round++;
+
+      var outcome, verbText = "";
+      if(playerKey === cpuKey){ outcome = "d"; }
+      else if(CHOICES[playerKey].beats === cpuKey){
+        outcome = "w";
+        verbText = CHOICES[playerKey].label + " " + VERB[playerKey][cpuKey] + " " + CHOICES[cpuKey].label + "!";
+      } else {
+        outcome = "l";
+        verbText = CHOICES[cpuKey].label + " " + VERB[cpuKey][playerKey] + " " + CHOICES[playerKey].label + "!";
+      }
+
+      nameYou.textContent = CHOICES[playerKey].label;
+      nameCpu.textContent = CHOICES[cpuKey].label;
+
+      if(outcome === "w"){
+        state.you++; state.streak++;
+        state.best = Math.max(state.best, state.streak);
+        setFace(faceYou, CHOICES[playerKey].emoji, "reveal-win");
+        setFace(faceCpu, CHOICES[cpuKey].emoji, "reveal-lose");
+        var m = pick(WIN_MSGS);
+        showResult("win", m[0], verbText + " " + m[1]);
+        peteReact("happy", pick(PETE_WIN));
+        bump(scoreYou); sfxWin();
+        confettiBurst(state.streak > 0 && state.streak % 3 === 0);
+      } else if(outcome === "l"){
+        state.cpu++; state.streak = 0;
+        setFace(faceYou, CHOICES[playerKey].emoji, "reveal-lose");
+        setFace(faceCpu, CHOICES[cpuKey].emoji, "reveal-win");
+        var m2 = pick(LOSE_MSGS);
+        showResult("lose", m2[0], verbText + " " + m2[1]);
+        peteReact("sad", pick(PETE_LOSE));
+        bump(scoreCpu); sfxLose();
+      } else {
+        state.draws++; state.streak = 0;
+        setFace(faceYou, CHOICES[playerKey].emoji, "reveal-win");
+        setFace(faceCpu, CHOICES[cpuKey].emoji, "reveal-win");
+        var m3 = pick(DRAW_MSGS);
+        showResult("draw", m3[0], "Both threw " + CHOICES[playerKey].label + ". " + m3[1]);
+        peteReact("dizzy", pick(PETE_DRAW));
+        sfxDraw();
+      }
+
+      scoreYou.textContent = state.you;
+      scoreCpu.textContent = state.cpu;
+      scoreDraws.textContent = state.draws;
+      streakPill.textContent = state.streak >= 2
+        ? "🔥 Streak: " + state.streak + " — on fire!"
+        : "🔥 Streak: " + state.streak;
+      addChip(playerKey, cpuKey, outcome);
+
+      buttons.forEach(function(b){ b.disabled = false; });
+      state.playing = false;
+    }, shakeTime);
+  }
+
+  buttons.forEach(function(btn){
+    btn.addEventListener("click", function(){ play(btn.getAttribute("data-choice"), btn); });
+  });
+
+  /* Keyboard: R / P / S */
+  document.addEventListener("keydown", function(e){
+    if(e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key.toLowerCase();
+    var map = { r:"rock", p:"paper", s:"scissors" };
+    if(map[k]){
+      var btn = document.querySelector('.choice[data-choice="'+map[k]+'"]');
+      if(btn) play(map[k], btn);
+    }
+  });
+
+  $("resetBtn").addEventListener("click", function(){
+    state = { you:0, cpu:0, draws:0, streak:0, best:0, round:0, playing:false };
+    scoreYou.textContent = "0"; scoreCpu.textContent = "0"; scoreDraws.textContent = "0";
+    streakPill.textContent = "🔥 Streak: 0";
+    setFace(faceYou, "❓", "idle-bob");
+    setFace(faceCpu, "❓", "idle-bob");
+    nameYou.textContent = "waiting…"; nameCpu.textContent = "plotting…";
+    showResult("", "Fresh start!", "Scores wiped. Pete believes in you. Again.");
+    peteReact("", "New game, new glory! I'm Pete, I'm paper, and I have a VERY good feeling about this. 🖐️");
+    historyEl.innerHTML = '<span class="history-empty">No battles yet — make the first move!</span>';
+    sfxPop();
+  });
+
+  $("soundBtn").addEventListener("click", function(){
+    soundOn = !soundOn;
+    this.textContent = soundOn ? "🔊 Sound: On" : "🔇 Sound: Off";
+    this.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    if(soundOn) sfxPop();
+  });
+})();
+</script>
 </body>
 </html>
